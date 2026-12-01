@@ -26,7 +26,6 @@ interface Particle {
 	restColorLight: string;
 	scatterColorDark: string;
 	scatterColorLight: string;
-	life: number;
 }
 
 const DARK_GRADIENT: readonly [number, readonly [number, number, number]][] = [
@@ -53,6 +52,15 @@ const interpolateGradient = (
 	const g = Math.round(start[1][1] + (end[1][1] - start[1][1]) * ratio);
 	const b = Math.round(start[1][2] + (end[1][2] - start[1][2]) * ratio);
 	return `rgb(${r}, ${g}, ${b})`;
+};
+
+const shuffleInPlace = <T,>(arr: T[]) => {
+	for (let i = arr.length - 1; i > 0; i--) {
+		const j = Math.floor(Math.random() * (i + 1));
+		const tmp = arr[i];
+		arr[i] = arr[j];
+		arr[j] = tmp;
+	}
 };
 
 const ParticleLogo = ({ isDark }: ParticleLogoProps) => {
@@ -85,7 +93,16 @@ const ParticleLogo = ({ isDark }: ParticleLogoProps) => {
 		let isDestroyed = false;
 		let isInViewport = true;
 		let isRunning = false;
-		const pointer = { x: -9999, y: -9999, active: false };
+		let lastTimestamp = 0;
+		let simTime = 0;
+
+		const pointer = {
+			x: -9999,
+			y: -9999,
+			active: false,
+			isTouch: false,
+			touchId: null as number | null,
+		};
 
 		let width = 0;
 		let height = 0;
@@ -98,30 +115,6 @@ const ParticleLogo = ({ isDark }: ParticleLogoProps) => {
 
 		let img: HTMLImageElement | null = new Image();
 		img.src = NickAtom;
-
-		const resetParticle = (p: Particle, initialSpread: boolean) => {
-			const pt =
-				normalizedPoints[Math.floor(Math.random() * normalizedPoints.length)];
-			const baseX = currentLogoBox.offsetX + pt.nx * currentLogoBox.logoWidth;
-			const baseY = currentLogoBox.offsetY + pt.ny * currentLogoBox.logoHeight;
-			const jitterAngle = Math.random() * Math.PI * 2;
-			const jitterDist = initialSpread ? Math.random() * 28 : 0;
-
-			p.x = baseX + Math.cos(jitterAngle) * jitterDist;
-			p.y = baseY + Math.sin(jitterAngle) * jitterDist;
-			p.baseX = baseX;
-			p.baseY = baseY;
-			p.size = Math.random() * 1.15 + 0.95;
-			p.phase = Math.random() * Math.PI * 2;
-			p.driftSpeed = 0.007 + Math.random() * 0.008;
-			p.restColorDark = pt.restColorDark;
-			p.restColorLight = pt.restColorLight;
-			p.scatterColorDark = pt.scatterColorDark;
-			p.scatterColorLight = pt.scatterColorLight;
-			p.life = initialSpread
-				? Math.floor(Math.random() * 900 + 15)
-				: Math.floor(Math.random() * 700 + 450);
-		};
 
 		const sampleLogoOnce = (sourceImg: HTMLImageElement) => {
 			logoAspect = sourceImg.naturalWidth / sourceImg.naturalHeight;
@@ -176,6 +169,7 @@ const ParticleLogo = ({ isDark }: ParticleLogoProps) => {
 				}
 			}
 
+			shuffleInPlace(points);
 			normalizedPoints = points;
 			offscreen.width = 0;
 			offscreen.height = 0;
@@ -185,12 +179,33 @@ const ParticleLogo = ({ isDark }: ParticleLogoProps) => {
 			cachedRect = canvas.getBoundingClientRect();
 		};
 
+		const clearPointer = () => {
+			pointer.active = false;
+			pointer.isTouch = false;
+			pointer.touchId = null;
+		};
+
 		const buildField = (initialSpread = false) => {
 			if (normalizedPoints.length === 0) return;
 			refreshRect();
-			width = Math.max(1, Math.floor(cachedRect.width));
-			height = Math.max(1, Math.floor(cachedRect.height));
-			dpr = Math.min(window.devicePixelRatio || 1, 2);
+			const nextWidth = Math.max(1, Math.floor(cachedRect.width));
+			const nextHeight = Math.max(1, Math.floor(cachedRect.height));
+			const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+
+			// Ignore mobile browser URL-bar resize events that don't actually change canvas dimensions
+			if (
+				!initialSpread &&
+				particles.length > 0 &&
+				Math.abs(nextWidth - width) <= 1 &&
+				Math.abs(nextHeight - height) <= 1 &&
+				nextDpr === dpr
+			) {
+				return;
+			}
+
+			width = nextWidth;
+			height = nextHeight;
+			dpr = nextDpr;
 
 			canvas.width = Math.floor(width * dpr);
 			canvas.height = Math.floor(height * dpr);
@@ -202,41 +217,57 @@ const ParticleLogo = ({ isDark }: ParticleLogoProps) => {
 			const offsetY = (height - logoHeight) / 2;
 			currentLogoBox = { offsetX, offsetY, logoWidth, logoHeight };
 
-			const targetCount = width < 520 ? 950 : 1600;
+			const targetCount = Math.min(
+				normalizedPoints.length,
+				width < 520 ? 1050 : 1600,
+			);
+			const stride = normalizedPoints.length / targetCount;
+
 			particles = new Array<Particle>(targetCount);
 			for (let i = 0; i < targetCount; i++) {
-				const p: Particle = {
-					x: 0,
-					y: 0,
-					baseX: 0,
-					baseY: 0,
-					size: 1,
-					phase: 0,
-					driftSpeed: 0.01,
-					restColorDark: "",
-					restColorLight: "",
-					scatterColorDark: "",
-					scatterColorLight: "",
-					life: 100,
+				const pt = normalizedPoints[Math.floor(i * stride)];
+				const baseX = currentLogoBox.offsetX + pt.nx * currentLogoBox.logoWidth;
+				const baseY = currentLogoBox.offsetY + pt.ny * currentLogoBox.logoHeight;
+				const jitterAngle = Math.random() * Math.PI * 2;
+				const jitterDist = initialSpread ? Math.random() * 24 : 0;
+
+				particles[i] = {
+					x: baseX + Math.cos(jitterAngle) * jitterDist,
+					y: baseY + Math.sin(jitterAngle) * jitterDist,
+					baseX,
+					baseY,
+					size: Math.random() * 0.95 + 1.1,
+					phase: Math.random() * Math.PI * 2,
+					driftSpeed: 0.007 + Math.random() * 0.007,
+					restColorDark: pt.restColorDark,
+					restColorLight: pt.restColorLight,
+					scatterColorDark: pt.scatterColorDark,
+					scatterColorLight: pt.scatterColorLight,
 				};
-				resetParticle(p, initialSpread);
-				particles[i] = p;
 			}
 		};
 
-		let frame = 0;
-
-		const animate = () => {
+		const animate = (now: number) => {
 			if (isDestroyed || !isInViewport || document.hidden) {
 				isRunning = false;
 				return;
 			}
-			frame += 1;
+
+			const rawDt = lastTimestamp === 0 ? 1 : (now - lastTimestamp) / 16.6667;
+			const dt = Math.min(Math.max(rawDt, 0.2), 2.5);
+			lastTimestamp = now;
+			simTime += dt;
+
 			ctx.clearRect(0, 0, width, height);
 
 			const dark = isDarkRef.current;
-			const radius = width < 520 ? 105 : 145;
-			const maxPush = width < 520 ? 44 : 62;
+			const radius = width < 520 ? 96 : 145;
+			const maxPush = Math.min(
+				width < 520 ? 34 : 54,
+				Math.max(18, currentLogoBox.offsetY - 4),
+			);
+			const pushLerp = 1 - Math.pow(1 - 0.09, dt);
+			const homeLerp = 1 - Math.pow(1 - 0.042, dt);
 
 			for (let i = 0; i < particles.length; i++) {
 				const p = particles[i];
@@ -249,24 +280,18 @@ const ParticleLogo = ({ isDark }: ParticleLogoProps) => {
 					const angle = Math.atan2(dy, dx);
 					const targetX = p.baseX - Math.cos(angle) * force * maxPush;
 					const targetY = p.baseY - Math.sin(angle) * force * maxPush;
-					p.x += (targetX - p.x) * 0.09;
-					p.y += (targetY - p.y) * 0.09;
+					p.x += (targetX - p.x) * pushLerp;
+					p.y += (targetY - p.y) * pushLerp;
 					ctx.fillStyle = dark ? p.scatterColorDark : p.scatterColorLight;
 				} else {
-					const homeX = p.baseX + Math.cos(frame * p.driftSpeed + p.phase) * 1.15;
-					const homeY = p.baseY + Math.sin(frame * p.driftSpeed * 0.85 + p.phase) * 1.15;
-					p.x += (homeX - p.x) * 0.038;
-					p.y += (homeY - p.y) * 0.038;
+					const homeX = p.baseX + Math.cos(simTime * p.driftSpeed + p.phase) * 1.1;
+					const homeY = p.baseY + Math.sin(simTime * p.driftSpeed * 0.85 + p.phase) * 1.1;
+					p.x += (homeX - p.x) * homeLerp;
+					p.y += (homeY - p.y) * homeLerp;
 					ctx.fillStyle = dark ? p.restColorDark : p.restColorLight;
 				}
 
 				ctx.fillRect(p.x, p.y, p.size, p.size);
-
-				p.life -= 1;
-				if (p.life <= 0) {
-					// Recycle in place — zero per-frame object or string allocations
-					resetParticle(p, false);
-				}
 			}
 
 			rafId = window.requestAnimationFrame(animate);
@@ -283,18 +308,24 @@ const ParticleLogo = ({ isDark }: ParticleLogoProps) => {
 				return;
 			}
 			isRunning = true;
+			lastTimestamp = 0;
 			rafId = window.requestAnimationFrame(animate);
 		};
 
 		const stopLoop = () => {
 			isRunning = false;
+			lastTimestamp = 0;
 			window.cancelAnimationFrame(rafId);
 		};
 
-		const updatePointerFromClient = (clientX: number, clientY: number) => {
+		const updatePointerFromClient = (
+			clientX: number,
+			clientY: number,
+			isTouch: boolean,
+		) => {
 			const x = clientX - cachedRect.left;
 			const y = clientY - cachedRect.top;
-			const margin = 90;
+			const margin = isTouch ? 24 : 90;
 			if (
 				x >= -margin &&
 				x <= cachedRect.width + margin &&
@@ -304,42 +335,49 @@ const ParticleLogo = ({ isDark }: ParticleLogoProps) => {
 				pointer.x = x;
 				pointer.y = y;
 				pointer.active = true;
-			} else {
-				pointer.active = false;
+				pointer.isTouch = isTouch;
+			} else if (!isTouch) {
+				clearPointer();
 			}
 		};
 
-		const onMouseMove = (e: MouseEvent) => {
-			if (!isInViewport || document.hidden) return;
-			updatePointerFromClient(e.clientX, e.clientY);
+		// Mouse / pen hover (ignores synthetic touch-derived mouse events)
+		const onWindowPointerMove = (e: PointerEvent) => {
+			if (e.pointerType === "touch" || !isInViewport || document.hidden) return;
+			updatePointerFromClient(e.clientX, e.clientY, false);
+		};
+
+		// Touch interaction strictly scoped to active touch on canvas
+		const onCanvasPointerDown = (e: PointerEvent) => {
+			if (e.pointerType !== "touch" || !isInViewport || document.hidden) return;
+			refreshRect();
+			pointer.touchId = e.pointerId;
+			updatePointerFromClient(e.clientX, e.clientY, true);
+		};
+
+		const onCanvasPointerMove = (e: PointerEvent) => {
+			if (e.pointerType !== "touch" || pointer.touchId !== e.pointerId) return;
+			updatePointerFromClient(e.clientX, e.clientY, true);
+		};
+
+		const onTouchRelease = (e: PointerEvent) => {
+			if (e.pointerType === "touch" && pointer.touchId === e.pointerId) {
+				clearPointer();
+			}
 		};
 
 		const onMouseLeave = () => {
-			pointer.active = false;
-		};
-
-		const onTouchStart = (e: TouchEvent) => {
-			if (e.touches.length > 0) {
-				refreshRect();
-				updatePointerFromClient(e.touches[0].clientX, e.touches[0].clientY);
-			}
-		};
-
-		const onTouchMove = (e: TouchEvent) => {
-			if (e.touches.length > 0) {
-				updatePointerFromClient(e.touches[0].clientX, e.touches[0].clientY);
-			}
-		};
-
-		const onTouchEnd = () => {
-			pointer.active = false;
+			if (!pointer.isTouch) clearPointer();
 		};
 
 		const onScroll = () => {
+			if (pointer.isTouch) {
+				clearPointer();
+			}
 			if (isInViewport) refreshRect();
 		};
 
-		const onResize = () => {
+		const scheduleRebuild = () => {
 			if (resizeTimerId !== null) window.clearTimeout(resizeTimerId);
 			resizeTimerId = window.setTimeout(() => {
 				resizeTimerId = null;
@@ -351,7 +389,7 @@ const ParticleLogo = ({ isDark }: ParticleLogoProps) => {
 
 		const onVisibilityChange = () => {
 			if (document.hidden) {
-				pointer.active = false;
+				clearPointer();
 				stopLoop();
 			} else {
 				refreshRect();
@@ -359,20 +397,26 @@ const ParticleLogo = ({ isDark }: ParticleLogoProps) => {
 			}
 		};
 
-		const observer = new IntersectionObserver(
+		const intersectionObserver = new IntersectionObserver(
 			([entry]) => {
 				isInViewport = entry.isIntersecting;
 				if (isInViewport) {
 					refreshRect();
 					startLoop();
 				} else {
-					pointer.active = false;
+					clearPointer();
 					stopLoop();
 				}
 			},
 			{ threshold: 0.01 },
 		);
-		observer.observe(canvas);
+		intersectionObserver.observe(canvas);
+
+		const resizeObserver =
+			typeof ResizeObserver !== "undefined"
+				? new ResizeObserver(scheduleRebuild)
+				: null;
+		resizeObserver?.observe(canvas);
 
 		const start = () => {
 			if (isDestroyed || !img) return;
@@ -390,14 +434,15 @@ const ParticleLogo = ({ isDark }: ParticleLogoProps) => {
 			img.onload = start;
 		}
 
-		window.addEventListener("resize", onResize);
 		window.addEventListener("scroll", onScroll, { passive: true });
-		window.addEventListener("mousemove", onMouseMove, { passive: true });
+		window.addEventListener("pointermove", onWindowPointerMove, { passive: true });
+		window.addEventListener("pointerup", onTouchRelease, { passive: true });
+		window.addEventListener("pointercancel", onTouchRelease, { passive: true });
+		window.addEventListener("blur", clearPointer);
 		document.addEventListener("mouseleave", onMouseLeave);
 		document.addEventListener("visibilitychange", onVisibilityChange);
-		canvas.addEventListener("touchstart", onTouchStart, { passive: true });
-		canvas.addEventListener("touchmove", onTouchMove, { passive: true });
-		canvas.addEventListener("touchend", onTouchEnd);
+		canvas.addEventListener("pointerdown", onCanvasPointerDown, { passive: true });
+		canvas.addEventListener("pointermove", onCanvasPointerMove, { passive: true });
 
 		return () => {
 			isDestroyed = true;
@@ -408,15 +453,17 @@ const ParticleLogo = ({ isDark }: ParticleLogoProps) => {
 				img = null;
 			}
 			stopLoop();
-			observer.disconnect();
-			window.removeEventListener("resize", onResize);
+			intersectionObserver.disconnect();
+			resizeObserver?.disconnect();
 			window.removeEventListener("scroll", onScroll);
-			window.removeEventListener("mousemove", onMouseMove);
+			window.removeEventListener("pointermove", onWindowPointerMove);
+			window.removeEventListener("pointerup", onTouchRelease);
+			window.removeEventListener("pointercancel", onTouchRelease);
+			window.removeEventListener("blur", clearPointer);
 			document.removeEventListener("mouseleave", onMouseLeave);
 			document.removeEventListener("visibilitychange", onVisibilityChange);
-			canvas.removeEventListener("touchstart", onTouchStart);
-			canvas.removeEventListener("touchmove", onTouchMove);
-			canvas.removeEventListener("touchend", onTouchEnd);
+			canvas.removeEventListener("pointerdown", onCanvasPointerDown);
+			canvas.removeEventListener("pointermove", onCanvasPointerMove);
 		};
 	}, [reducedMotion]);
 
@@ -436,7 +483,8 @@ const ParticleLogo = ({ isDark }: ParticleLogoProps) => {
 		<div className="w-full max-w-[560px] h-[230px] sm:h-[275px] mx-auto relative select-none">
 			<canvas
 				ref={canvasRef}
-				className="w-full h-full block cursor-crosshair"
+				style={{ WebkitTapHighlightColor: "transparent" }}
+				className="w-full h-full block md:cursor-crosshair"
 				aria-label="Interactive particle logo for Nicholas Platt"
 			/>
 		</div>

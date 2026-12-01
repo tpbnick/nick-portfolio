@@ -32,7 +32,7 @@ function App() {
 
 	return (
 		<div id="top" className="min-h-screen text-[var(--ink-primary)] relative">
-			<div className="fixed top-5 right-5 z-50">
+			<div className="absolute top-4 right-4 md:fixed md:top-5 md:right-5 z-50">
 				<ThemeToggle isDark={isDark} onToggle={toggleTheme} />
 			</div>
 
