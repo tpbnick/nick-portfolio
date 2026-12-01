@@ -1,80 +1,245 @@
 @import "tailwindcss";
-@import "react-toastify/dist/ReactToastify.css";
 
-@plugin "daisyui" {
-  themes: nord;
+/* ==========================================================================
+   Obsidian-Inspired Light & Dark Theme Tokens
+   Clean matte surfaces, hairline separators, signature amethyst accents
+   ========================================================================== */
+
+:root,
+[data-theme="obsidian-light"] {
+  color-scheme: light;
+
+  --bg-page: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f4f3f7;
+  --bg-hover: rgba(112, 72, 232, 0.06);
+
+  --border-hairline: rgba(24, 24, 27, 0.08);
+  --border-strong: rgba(24, 24, 27, 0.16);
+  --border-highlight: rgba(255, 255, 255, 0.9);
+
+  --ink-primary: #18181b;
+  --ink-secondary: #4a4a55;
+  --ink-muted: #767684;
+
+  --accent: #7048e8;
+  --accent-soft: #8a5cf5;
+  --accent-tint: rgba(112, 72, 232, 0.09);
+  --accent-emerald: #1f8a5b;
+  --accent-amber: #b47812;
+  --accent-rose: #d1435b;
+
+  --shadow-soft: 0 1px 2px rgba(24, 24, 27, 0.04), 0 8px 24px rgba(24, 24, 27, 0.05);
+  --shadow-hover: 0 2px 6px rgba(24, 24, 27, 0.06), 0 18px 40px rgba(24, 24, 27, 0.08);
 }
 
-/* Custom dark Nord theme
-   Polar Night oklch values: nord0/nord3 confirmed exact from DaisyUI Nord light theme;
-   nord1/nord2 computed from sRGB hex via Oklab. All Frost values confirmed exact.
-   Aurora values computed from sRGB hex via Oklab. */
-[data-theme="nord-dark"] {
+[data-theme="obsidian-dark"] {
   color-scheme: dark;
 
-  /* Polar Night backgrounds (elevation model: page bg darkest, surfaces lighten) */
-  --color-base-100: oklch(29.2% 0.014 262.1);        /* #282c33 — custom dark bg */
-  --color-base-200: oklch(37.9% 0.029 266.3);        /* nord1 #3b4252 — computed */
-  --color-base-300: oklch(41.6% 0.032 264.5);        /* nord2 #434c5e — computed */
+  /* Authentic Obsidian.md neutral matte dark */
+  --bg-page: #16161a;
+  --bg-elevated: rgba(34, 34, 40, 0.85);
+  --bg-subtle: rgba(22, 22, 26, 0.72);
+  --bg-hover: rgba(168, 130, 255, 0.09);
 
-  /* Snow Storm — confirmed exact from DaisyUI Nord light */
-  --color-base-content: oklch(95.127% 0.007 260.731);  /* nord6 #eceff4 */
+  --border-hairline: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-highlight: rgba(255, 255, 255, 0.09);
 
-  /* Frost — confirmed exact from DaisyUI Nord light */
-  --color-primary: oklch(59.435% 0.077 254.027);         /* nord10 #5e81ac */
-  --color-primary-content: oklch(95.127% 0.007 260.731);
-  --color-secondary: oklch(69.651% 0.059 248.687);       /* nord9  #81a1c1 */
-  --color-secondary-content: oklch(95.127% 0.007 260.731);
-  --color-accent: oklch(77.464% 0.062 217.469);           /* nord8  #88c0d0 */
-  --color-accent-content: oklch(32.437% 0.022 264.182);  /* dark text on light teal */
+  --ink-primary: #ededf0;
+  --ink-secondary: #a8a8b3;
+  --ink-muted: #7a7a88;
 
-  /* nord3 — confirmed exact from DaisyUI Nord light neutral */
-  --color-neutral: oklch(45.229% 0.035 264.131);          /* nord3 #4c566a */
-  --color-neutral-content: oklch(89.925% 0.016 262.749);  /* nord4 #d8dee9 */
+  --accent: #a882ff;
+  --accent-soft: #c4b5fd;
+  --accent-tint: rgba(168, 130, 255, 0.14);
+  --accent-emerald: #6ee7b7;
+  --accent-amber: #f4c97a;
+  --accent-rose: #f27488;
 
-  /* Aurora semantic colors — computed from hex */
-  --color-info: oklch(77.464% 0.062 217.469);            /* nord8  #88c0d0 */
-  --color-info-content: oklch(32.437% 0.022 264.182);
-  --color-success: oklch(76.8% 0.075 131.1);             /* nord14 #a3be8c */
-  --color-success-content: oklch(32.437% 0.022 264.182);
-  --color-warning: oklch(85.5% 0.089 84.4);              /* nord13 #ebcb8b */
-  --color-warning-content: oklch(32.437% 0.022 264.182);
-  --color-error: oklch(60.6% 0.120 15.4);                /* nord11 #bf616a */
-  --color-error-content: oklch(95.127% 0.007 260.731);
-
-  /* Match Nord's radius/border style */
-  --radius-selector: 1rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.25);
+  --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.45), 0 22px 48px rgba(0, 0, 0, 0.38);
 }
-@plugin "@tailwindcss/forms";
-@plugin "@tailwindcss/typography";
 
 @theme {
-  --color-atom1: #40444f;
-  --color-atom2: #4e5466;
+  --font-sans: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-:root {
+/* ==========================================================================
+   Document & Tactile Surface Textures
+   ========================================================================== */
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
 }
 
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  position: relative;
+  overflow-x: clip;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
-.fade-in {
-  animation: fade-in 2s ease;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
+/* Light mode: smooth top-center purple glow directly on body (zero extra fixed GPU layer) */
+[data-theme="obsidian-light"] body {
+  background-image: radial-gradient(
+    ellipse 80% 560px at 50% -40px,
+    rgba(168, 130, 255, 0.34) 0%,
+    rgba(168, 130, 255, 0.14) 38%,
+    transparent 74%
+  );
+}
+
+/* Dark mode: subtle top-center purple glow directly on body (zero extra fixed GPU layer) */
+[data-theme="obsidian-dark"] body {
+  background-image: radial-gradient(
+    ellipse 80% 560px at 50% -40px,
+    rgba(120, 74, 218, 0.13) 0%,
+    rgba(120, 74, 218, 0.05) 38%,
+    transparent 72%
+  );
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--accent) 26%, transparent);
+  color: var(--ink-primary);
+}
+
+.theme-transitioning,
+.theme-transitioning *,
+.theme-transitioning *::before,
+.theme-transitioning *::after {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease !important;
+}
+
+/* ==========================================================================
+   Minimal Interactive Primitives
+   ========================================================================== */
+
+@layer components {
+  /* Refined tactile glass/matte button */
+  .obsidian-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+    padding: 0.5rem 0.95rem;
+    border-radius: 9999px;
+    background-color: var(--bg-elevated);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-hairline);
+    box-shadow: inset 0 1px 0 var(--border-highlight), var(--shadow-soft);
+    cursor: pointer;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .obsidian-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .obsidian-btn:active {
+    transform: translateY(0);
+  }
+
+  .obsidian-btn-accent {
+    background-color: var(--accent);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 20px color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+
+  .obsidian-btn-accent:hover {
+    background-color: var(--accent-soft);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 26px color-mix(in srgb, var(--accent) 36%, transparent);
+  }
+
+  /* Quiet inline link with smooth underline */
+  .prose-link {
+    color: var(--ink-primary);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+    transition: color 0.18s ease, text-decoration-color 0.18s ease;
+  }
+
+  .prose-link:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  /* Whisper-quiet mono tag pill */
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1;
+    padding: 0.36rem 0.62rem;
+    border-radius: 9999px;
+    background-color: var(--bg-subtle);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-hairline);
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .meta-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+  }
+
+  /* Subtle specular image frame */
+  .media-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.9rem;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-soft);
+    transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .media-frame:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+}
+
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,25 +1,54 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import { CONTACT, SOCIAL_LINKS } from "../constants";
-import ScrollToTopButton from "./ScrollToTopButton";
+import { ExternalLinkIcon, GitHubIcon } from "./Icons";
+import Reveal from "./Reveal";
 
-import SoccerfrontImg from "../assets/soccerfront.webp";
-import UnbinImg from "../assets/unbin.webp";
-import DocsImg from "../assets/docs.webp";
-import PortfolioImg from "../assets/portfolio.webp";
+import SimpleWikiImg from "../assets/simple-wiki.png";
+import NewTabPlusImg from "../assets/new-tab-plus.png";
+import ClaremontJobsImg from "../assets/claremontcollegejobs.png";
 import TriviaDartImg from "../assets/triviadart.webp";
+import DocsImg from "../assets/docs.webp";
 
 interface Project {
 	image: string;
 	alt: string;
 	name: string;
-	url: string;
+	url?: string;
 	githubUrl: string;
 	description: string;
 	tags: string[];
 }
 
 const projects: Project[] = [
+	{
+		image: SimpleWikiImg,
+		alt: "Simple-Wiki application screenshot",
+		name: "Simple-Wiki",
+		url: "https://tpbnick.github.io/simple-wiki/",
+		githubUrl: `${CONTACT.github.url}/simple-wiki`,
+		description:
+			"Personal markdown wiki application with Wikipedia-like features, full-text search, revision history, and extensions",
+		tags: ["SvelteKit", "TypeScript", "SQLite", "Docker"],
+	},
+	{
+		image: NewTabPlusImg,
+		alt: "New Tab Plus Chrome extension screenshot",
+		name: "New Tab Plus",
+		url: "https://tpbnick.github.io/new-tab-plus/",
+		githubUrl: `${CONTACT.github.url}/new-tab-plus`,
+		description:
+			"Customizable, bookmarks-driven Chrome new tab page with widgets, themes, and a command palette",
+		tags: ["TypeScript", "Vite", "Chrome Extension"],
+	},
+	{
+		image: ClaremontJobsImg,
+		alt: "Claremont College Jobs website screenshot",
+		name: "Claremont College Jobs",
+		url: "https://claremontcollegejobs.com/",
+		githubUrl: `${CONTACT.github.url}/claremont-colleges-job-tracker`,
+		description:
+			"Aggregated job listings from all seven Claremont Colleges, updated every 8 hours from each college's Workday site",
+		tags: ["JavaScript", "HTML/CSS", "GitHub Actions"],
+	},
 	{
 		image: TriviaDartImg,
 		alt: "TriviaDart application screenshot",
@@ -30,15 +59,6 @@ const projects: Project[] = [
 		tags: ["React", "TypeScript", "TailwindCSS", "ExpressJS", "MongoDB"],
 	},
 	{
-		image: UnbinImg,
-		alt: "UnBIN application screenshot",
-		name: "UnBIN",
-		url: `${CONTACT.github.url}/UnBIN`,
-		githubUrl: `${CONTACT.github.url}/UnBIN`,
-		description: "Simple markdown notes/pastebin web application",
-		tags: ["React", "TypeScript", "Docker", "TailwindCSS", "SQLite"],
-	},
-	{
 		image: DocsImg,
 		alt: "Nick's Docs website screenshot",
 		name: "Nick's Docs",
@@ -47,80 +67,136 @@ const projects: Project[] = [
 		description: "Programming notes website",
 		tags: ["Markdown", "MKDocs"],
 	},
-	{
-		image: PortfolioImg,
-		alt: "Nick's Portfolio website screenshot",
-		name: "Nick's Portfolio",
-		url: SOCIAL_LINKS.portfolio,
-		githubUrl: `${CONTACT.github.url}/nick-portfolio`,
-		description: "This portfolio website!",
-		tags: ["React", "TypeScript", "TailwindCSS", "ViteJS"],
-	},
-	{
-		image: SoccerfrontImg,
-		alt: "SoccerFront application screenshot",
-		name: "SoccerFront",
-		url: "https://soccerfront.io",
-		githubUrl: `${CONTACT.github.url}/soccerfront`,
-		description: "Soccer livescore web application",
-		tags: ["ExpressJS", "JavaScript", "NodeJS"],
-	},
 ];
 
-const ProjectCard = ({ image, alt, name, url, githubUrl, description, tags }: Project) => (
-	<div className="card w-full md:w-96 bg-base-100 shadow-xl m-2 mx-auto hover:shadow-2xl transition-shadow duration-300">
-		<figure>
-			<img
-				src={image}
-				alt={alt}
-				className="w-full h-48 object-cover image-fade-in"
-				loading="lazy"
-			/>
-		</figure>
-		<div className="card-body">
-			<h3 className="text-center text-2xl font-bold">
-				<a
-					href={url}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="text-primary hover:text-primary/70 transition-colors duration-200"
-				>
-					{name}
-				</a>
-			</h3>
-			<p className="text-center">{description}</p>
-			<div className="flex flex-wrap gap-2 justify-center">
-				<a
-					href={githubUrl}
-					target="_blank"
-					rel="noopener noreferrer"
-					aria-label={`View ${name} on GitHub`}
-					className="text-base-content hover:text-primary transition-colors duration-200"
-				>
-					<FontAwesomeIcon icon={faGithub} className="w-6 h-6" />
-				</a>
-			</div>
-			<div className="flex flex-wrap gap-2 justify-center">
-				{tags.map(tag => (
-					<div key={tag} className="badge badge-success">{tag}</div>
-				))}
-			</div>
-		</div>
-	</div>
-);
+const ProjectItem = ({
+	image,
+	alt,
+	name,
+	url,
+	githubUrl,
+	description,
+	tags,
+}: Project) => {
+	const primaryUrl = url || githubUrl;
+	const hasDistinctLiveUrl = Boolean(url && url !== githubUrl);
 
-const Projects = () => (
-	<div className="justify-center">
-		<div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto justify-center pb-10">
-			{projects.slice(0, 4).map(project => (
-				<ProjectCard key={project.name} {...project} />
-			))}
-		</div>
-		{projects.slice(4).map(project => (
-			<ProjectCard key={project.name} {...project} />
-		))}
-		<ScrollToTopButton />
-	</div>
-);
+	return (
+		<article className="flex flex-col gap-4">
+			<div className="media-frame">
+				<a
+					href={primaryUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					className="group relative block w-full overflow-hidden rounded-[inherit] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-inset"
+					aria-label={`Open ${name}`}
+				>
+					<img
+						src={image}
+						alt={alt}
+						loading="lazy"
+						decoding="async"
+						className="w-full aspect-[16/10] object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+					/>
+				</a>
+			</div>
+
+			<div className="space-y-3 px-0.5">
+				<div className="flex items-center justify-between gap-3">
+					<h3 className="text-lg font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+						<a
+							href={primaryUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="hover:text-[var(--accent)] transition-colors"
+						>
+							{name}
+						</a>
+					</h3>
+
+					<div className="flex items-center gap-1.5 shrink-0">
+						<a
+							href={githubUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label={`View ${name} on GitHub`}
+							title="View source on GitHub"
+							className="p-2 rounded-full text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+						>
+							<GitHubIcon className="w-4 h-4" />
+						</a>
+						{hasDistinctLiveUrl && (
+							<a
+								href={url}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label={`Open ${name} website`}
+								title="Open website"
+								className="p-2 rounded-full text-[var(--ink-muted)] hover:text-[var(--accent)] hover:bg-[var(--bg-hover)] transition-colors"
+							>
+								<ExternalLinkIcon className="w-3.5 h-3.5" />
+							</a>
+						)}
+					</div>
+				</div>
+
+				<p className="text-[14.5px] sm:text-[15px] leading-relaxed text-[var(--ink-secondary)]">
+					{description}
+				</p>
+
+				<div className="flex flex-wrap gap-1.5 pt-1">
+					{tags.map((tag) => (
+						<span key={tag} className="meta-pill">
+							{tag}
+						</span>
+					))}
+				</div>
+			</div>
+		</article>
+	);
+};
+
+const Projects = () => {
+	const isOddCount = projects.length % 2 === 1;
+
+	return (
+		<section id="projects" aria-label="Projects" className="max-w-[1040px] mx-auto">
+			<Reveal>
+				<div className="flex items-baseline justify-between gap-4 pb-6 mb-10 border-b border-[var(--border-hairline)]">
+					<h2 className="text-2xl sm:text-[26px] font-semibold tracking-[-0.025em] text-[var(--ink-primary)]">
+						Projects
+					</h2>
+					<a
+						href={CONTACT.github.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
+					>
+						github.com/{CONTACT.github.username} ↗
+					</a>
+				</div>
+			</Reveal>
+
+			<div className="grid grid-cols-1 md:grid-cols-2 gap-x-9 gap-y-12">
+				{projects.map((project, idx) => {
+					const isCenteredLast = isOddCount && idx === projects.length - 1;
+					return (
+						<Reveal
+							key={project.name}
+							delay={idx * 65}
+							className={
+								isCenteredLast
+									? "md:col-span-2 md:w-[calc(50%-1.125rem)] md:mx-auto"
+									: ""
+							}
+						>
+							<ProjectItem {...project} />
+						</Reveal>
+					);
+				})}
+			</div>
+		</section>
+	);
+};
 
 export default Projects;

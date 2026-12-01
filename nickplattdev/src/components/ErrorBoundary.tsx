@@ -1,4 +1,4 @@
-import { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, ErrorInfo, ReactNode } from "react";
 
 interface Props {
 	children: ReactNode;
@@ -21,28 +21,31 @@ class ErrorBoundary extends Component<Props, State> {
 	}
 
 	componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-		console.error('Error caught by boundary:', error, errorInfo);
+		console.error("Error caught by boundary:", error, errorInfo);
 	}
 
 	render() {
 		if (this.state.hasError) {
-			return this.props.fallback || (
-				<div className="min-h-screen flex items-center justify-center bg-base-200">
-					<div className="text-center p-8">
-						<h2 className="text-2xl font-bold text-base-content mb-4">
-							Something went wrong
-						</h2>
-						<p className="text-base-content/70 mb-6">
-							Sorry, but something unexpected happened. Please try refreshing the page.
-						</p>
-						<button
-							onClick={() => window.location.reload()}
-							className="btn btn-primary"
-						>
-							Refresh Page
-						</button>
+			return (
+				this.props.fallback || (
+					<div className="min-h-screen flex items-center justify-center bg-[var(--bg-page)] text-[var(--ink-primary)] px-6">
+						<div className="text-center max-w-md space-y-4">
+							<h2 className="text-2xl font-semibold tracking-tight">
+								Something went wrong
+							</h2>
+							<p className="text-sm text-[var(--ink-secondary)]">
+								Sorry, something unexpected happened. Please try refreshing the page.
+							</p>
+							<button
+								type="button"
+								onClick={() => window.location.reload()}
+								className="obsidian-btn obsidian-btn-accent"
+							>
+								Refresh Page
+							</button>
+						</div>
 					</div>
-				</div>
+				)
 			);
 		}
 
@@ -50,4 +53,4 @@ class ErrorBoundary extends Component<Props, State> {
 	}
 }
 
-export default ErrorBoundary; 
+export default ErrorBoundary;

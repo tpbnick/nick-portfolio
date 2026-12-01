@@ -1,44 +1,39 @@
-/* Applied only during theme switch so hover states stay snappy */
-.theme-transitioning,
-.theme-transitioning *,
-.theme-transitioning *::before,
-.theme-transitioning *::after {
-  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease !important;
-}
+/* Smooth scroll reveal (no permanent GPU compositor layers) & custom scrollbar */
 
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
-}
-
-/* Project card image entrance */
-.image-fade-in {
+.reveal-block {
   opacity: 0;
-  animation: imageFadeIn 0.8s ease-in-out forwards;
+  transform: translateY(16px);
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes imageFadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Header bio collapse/expand */
-.header-bio-transition {
-  transition: all 0.5s ease-out;
-  overflow: hidden;
-}
-
-.header-bio-visible {
+.reveal-block.is-visible {
   opacity: 1;
-  transform: translateY(0);
-  max-height: 24rem;
+  transform: none;
 }
 
-.header-bio-hidden {
-  opacity: 0;
-  transform: translateY(-1rem);
-  max-height: 0;
+@media (prefers-reduced-motion: reduce) {
+  .reveal-block {
+    opacity: 1;
+    transform: none;
+  }
 }
 
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}

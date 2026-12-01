@@ -1,8 +1,7 @@
-import { useState } from "react";
 import { PhotoProvider, PhotoView } from "react-photo-view";
 import "react-photo-view/dist/react-photo-view.css";
-import { useStaggeredEntrance } from "../hooks/useStaggeredEntrance";
-import { CONTACT, SOCIAL_LINKS } from "../constants";
+import { SOCIAL_LINKS } from "../constants";
+import Reveal from "./Reveal";
 
 import Image1 from "../assets/nicklyss.webp";
 import Image2 from "../assets/nick.webp";
@@ -11,101 +10,113 @@ import Image3 from "../assets/pup.webp";
 interface GalleryImage {
 	src: string;
 	alt: string;
+	caption: string;
+	spanClass: string;
+	aspectClass: string;
+	objectPos: string;
 }
 
 const images: GalleryImage[] = [
-	{ src: Image1, alt: "Nicklyss" },
-	{ src: Image2, alt: "Nick at the top of Mt. Whitney" },
-	{ src: Image3, alt: "Pup" },
+	{
+		src: Image1,
+		alt: "Nick and his wife Alyssa outdoors",
+		caption: "Nick & Lyss",
+		spanClass: "",
+		aspectClass: "aspect-[4/5]",
+		objectPos: "object-[center_20%]",
+	},
+	{
+		src: Image2,
+		alt: "Nick at the summit of Mt. Whitney holding the 14,505 ft sign",
+		caption: "Mt. Whitney · 14,505 ft",
+		spanClass: "",
+		aspectClass: "aspect-[4/5]",
+		objectPos: "object-[center_35%]",
+	},
+	{
+		src: Image3,
+		alt: "Nick's border collie sitting on a wooden dock by a lake",
+		caption: "Lake day with the pup",
+		spanClass: "sm:col-span-2",
+		aspectClass: "aspect-[16/10]",
+		objectPos: "object-center",
+	},
 ];
 
-const formatDate = (dateStr: string) =>
-	new Date(dateStr).toLocaleDateString("en-US", {
-		year: "numeric",
-		month: "long",
-		day: "numeric",
-	});
-
-const About = () => {
-	const visibleImages = useStaggeredEntrance(images.length, 200);
-	const [commitInfo] = useState(() => {
-		const commitHash = import.meta.env.VITE_COMMIT_HASH as string | undefined;
-		const buildDate = import.meta.env.VITE_BUILD_DATE as string | undefined;
-		if (commitHash && commitHash !== "main" && buildDate) {
-			return { hash: commitHash, date: formatDate(buildDate) };
-		}
-		return { hash: "dev", date: formatDate(new Date().toISOString()) };
-	});
-
-	return (
-		<div className="text-base-content mx-auto max-w-4xl">
-			<p className="pb-8">
-				Hi, my name is Nick Platt. I am currently a software engineer for Erias
-				Ventures and work within a large development project. My education includes a
-				BS in Computer Networking and Cybersecurity and a MS in Software Engineering,
-				both from the University of Maryland. I have working knowledge in Python,
-				TypeScript, HTML, CSS, JavaScript, Java, SQL, and Markdown (hopefully more to come in the
-				near future). Outside of work, I love watching European soccer (Go Bayern!),
-				building keyboards, and spending time with my wife and pup. If you have any
-				questions, please feel free to reach out to me through the contact info
-				below. I also created an{" "}
+const About = () => (
+	<section id="about" aria-label="About" className="max-w-[920px] mx-auto">
+		<Reveal>
+			<div className="flex items-baseline justify-between gap-4 pb-6 mb-8 border-b border-[var(--border-hairline)]">
+				<h2 className="text-2xl sm:text-[26px] font-semibold tracking-[-0.025em] text-[var(--ink-primary)]">
+					About
+				</h2>
 				<a
 					href={SOCIAL_LINKS.photoAlbum}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="text-primary hover:text-primary/70"
+					className="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
 				>
-					online photo album
+					nicklyss.com ↗
 				</a>
-				, if you want to see recent trips/adventures.
-			</p>
+			</div>
+		</Reveal>
+
+		<div className="space-y-10">
+			<Reveal delay={60}>
+				<p className="text-[15px] sm:text-[16px] leading-[1.8] text-[var(--ink-secondary)] text-pretty">
+					Hi, my name is Nick Platt. I am a software engineer at Erias Ventures,
+					building full-stack web applications and cloud infrastructure for national
+					security systems. My education includes a BS in Computer Networking and
+					Cybersecurity and an MS in Software Engineering, both from the University
+					of Maryland Global Campus. Most of my engineering work centers around
+					TypeScript, React, Python, Docker, Kubernetes, and AWS. Outside of work, I
+					enjoy watching European soccer (Go Bayern!), road biking, hiking, gaming,
+					and spending time with my wife and pup. If you have any questions, please
+					feel free to reach out below. I also created an{" "}
+					<a
+						href={SOCIAL_LINKS.photoAlbum}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="prose-link"
+					>
+						online photo album
+					</a>{" "}
+					if you want to see some of our recent trips and&nbsp;adventures.
+				</p>
+			</Reveal>
 
 			<PhotoProvider>
-				<div className="flex justify-around flex-wrap">
-					{images.map((image, index) => (
-						<PhotoView key={index} src={image.src}>
-							<div className="w-72 h-72 pt-3 pb-10 px-3 mx-auto relative mb-4">
-								<img
-									src={image.src}
-									alt={image.alt}
-									className={`rounded-lg object-cover object-center absolute w-full h-full transition-all duration-500 ease-out ${
-										visibleImages.includes(index)
-											? "opacity-100 translate-y-0 scale-100"
-											: "opacity-0 translate-y-4 scale-95"
-									}`}
-								/>
-							</div>
-						</PhotoView>
+				<div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+					{images.map((image, idx) => (
+						<Reveal key={image.alt} delay={idx * 80} className={image.spanClass}>
+							<figure className="space-y-2.5">
+								<div className="media-frame">
+									<PhotoView src={image.src}>
+										<button
+											type="button"
+											aria-label={`View larger photo: ${image.alt}`}
+											className={`group relative block w-full overflow-hidden rounded-[inherit] cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-inset ${image.aspectClass}`}
+										>
+											<img
+												src={image.src}
+												alt={image.alt}
+												loading="lazy"
+												decoding="async"
+												className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] ${image.objectPos}`}
+											/>
+										</button>
+									</PhotoView>
+								</div>
+								<figcaption className="px-1 font-mono text-[11px] text-[var(--ink-muted)] flex items-center justify-between">
+									<span>{image.caption}</span>
+								</figcaption>
+							</figure>
+						</Reveal>
 					))}
 				</div>
 			</PhotoProvider>
-
-			{commitInfo && (
-				<div className="text-center mt-8 pt-6 border-t border-gray-600">
-					<p className="text-sm text-gray-400">
-						This portfolio was last updated on {commitInfo.date} -{" "}
-						{commitInfo.hash === "dev" ? (
-							<span className="text-yellow-400">dev mode</span>
-						) : (
-							<a
-								href={`${CONTACT.github.url}/nick-portfolio/commit/${commitInfo.hash}`}
-								target="_blank"
-								rel="noopener noreferrer"
-								className="text-primary hover:text-primary/70 transition-colors duration-200"
-							>
-								{commitInfo.hash.substring(0, 7)}
-							</a>
-						)}
-					</p>
-					{commitInfo.hash === "dev" && (
-						<p className="text-xs text-gray-500 mt-2">
-							Run <code className="bg-gray-700 px-2 py-1 rounded">npm run build</code> to see commit info
-						</p>
-					)}
-				</div>
-			)}
 		</div>
-	);
-};
+	</section>
+);
 
 export default About;

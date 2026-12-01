@@ -1,5 +1,4 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSun, faMoon } from "@fortawesome/free-solid-svg-icons";
+import { SunIcon, MoonIcon } from "./Icons";
 
 interface ThemeToggleProps {
 	isDark: boolean;
@@ -8,11 +7,17 @@ interface ThemeToggleProps {
 
 const ThemeToggle = ({ isDark, onToggle }: ThemeToggleProps) => (
 	<button
+		type="button"
 		onClick={onToggle}
-		className="fixed top-4 right-4 btn btn-ghost btn-circle z-50"
-		aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+		className="obsidian-btn p-2.5 rounded-full"
+		aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+		title={isDark ? "Switch to light theme" : "Switch to dark theme"}
 	>
-		<FontAwesomeIcon icon={isDark ? faSun : faMoon} className="w-5 h-5" />
+		{isDark ? (
+			<SunIcon className="w-4 h-4 text-[var(--ink-secondary)]" />
+		) : (
+			<MoonIcon className="w-4 h-4 text-[var(--ink-secondary)]" />
+		)}
 	</button>
 );
 

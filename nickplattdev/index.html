@@ -1,10 +1,47 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="nord-dark">
+<html lang="en" data-theme="obsidian-dark">
 	<head>
 		<meta charset="UTF-8" />
 		<link rel="icon" type="image/webp" href="/src/assets/atom.webp" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Nick's Porfolio</title>
+		<meta name="theme-color" content="#16161a" />
+		<meta
+			name="description"
+			content="Nicholas Platt — Software Engineer at Erias Ventures. Full-stack web applications, TypeScript, React, Python, AWS, and national security systems."
+		/>
+		<link rel="canonical" href="https://nickplatt.dev/" />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="https://nickplatt.dev/" />
+		<meta property="og:title" content="Nick's Portfolio" />
+		<meta
+			property="og:description"
+			content="Software Engineer at Erias Ventures — full-stack web applications, TypeScript, React, Python, Docker, Kubernetes, and AWS."
+		/>
+		<title>Nick's Portfolio</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+			rel="stylesheet"
+		/>
+		<script>
+			(function () {
+				try {
+					var saved = localStorage.getItem("portfolio-theme");
+					var theme =
+						saved === "obsidian-dark" || saved === "obsidian-light"
+							? saved
+							: window.matchMedia("(prefers-color-scheme: dark)").matches
+								? "obsidian-dark"
+								: "obsidian-light";
+					document.documentElement.setAttribute("data-theme", theme);
+					var meta = document.querySelector('meta[name="theme-color"]');
+					if (meta) meta.setAttribute("content", theme === "obsidian-dark" ? "#16161a" : "#ffffff");
+				} catch (e) {
+					document.documentElement.setAttribute("data-theme", "obsidian-dark");
+				}
+			})();
+		</script>
 	</head>
 	<body>
 		<div id="root"></div>
@@ -13,6 +50,7 @@
 			<input type="text" name="name" />
 			<input type="email" name="email" />
 			<textarea name="message"></textarea>
+			<input type="text" name="bot-field" />
 		</form>
 		<script type="module" src="/src/main.tsx"></script>
 	</body>
